@@ -1,0 +1,7 @@
+# Supabase local development artifacts
+.supabase/
+supabase/.branches/
+supabase/.temp/
+.env
+.env.*
+!.env.example
