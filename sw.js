@@ -1,7 +1,7 @@
 /* ことばの森 — Service Worker
    GitHub Pages サブディレクトリ対応（相対パス使用） */
 
-const CACHE_NAME = 'kotoba-no-mori-v6';
+const CACHE_NAME = 'kotoba-no-mori-v7';
 const OFFLINE_URLS = [
   './',
   './index.html',
