@@ -17,18 +17,10 @@
 <!-- ===== PWA Manifest ===== -->
 <link rel="manifest" href="./manifest.json">
 
-<!-- ===== Favicon: 全OS・全ブラウザ対応 ===== -->
-<!-- モダンブラウザ: SVG favicon -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Crect%20width='100'%20height='100'%20rx='22'%20fill='%232E6B4F'/%3E%3Ctext%20x='50'%20y='72'%20text-anchor='middle'%20font-size='58'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-<!-- フォールバック: ICO（RSSリーダー・旧IE・クローラー用） -->
-<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,AAABAAEAEBAQAAEABAAoAQAAFgAAACgAAAAQAAAAIAAAAAEABAAAAAAAgAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAA////AP7+/gD7+/sA9vb2APDw8ADq6uoA5OTkAN7e3gDY2NgA0tLSAMzMzADGxsYAwMDAALq6ugC0tLQArq6uAKioqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA//8AAP//AAD//wAA">
-<!-- iOS Safari: Apple Touch Icon（180x180推奨） -->
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20fill='%232E6B4F'/%3E%3Ctext%20x='90'%20y='130'%20text-anchor='middle'%20font-size='108'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" sizes="152x152" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20152%20152'%3E%3Crect%20width='152'%20height='152'%20fill='%232E6B4F'/%3E%3Ctext%20x='76'%20y='110'%20text-anchor='middle'%20font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" sizes="120x120" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20120%20120'%3E%3Crect%20width='120'%20height='120'%20fill='%232E6B4F'/%3E%3Ctext%20x='60'%20y='88'%20text-anchor='middle'%20font-size='72'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E">
-<!-- Safari Pinned Tab: mask-icon -->
-<link rel="mask-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%2015c-18%200-32%2014-32%2032%200%2020%2032%2048%2032%2048s32-28%2032-48c0-18-14-32-32-32z'%20fill='%232E6B4F'/%3E%3C/svg%3E" color="#2E6B4F">
-
+<!-- ===== Favicon: ことばの森 オリジナルアイコン ===== -->
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="mask-icon" href="./icon.svg" color="#2E6B4F">
 <script>
 (function(){try{var s=JSON.parse(localStorage.getItem('kg1.settings')||'{}');var m=s.theme||'auto';
 var d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -574,9 +566,9 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
     get(k,f){try{const v=ok?localStorage.getItem(k):mem[k];return v?JSON.parse(v):f;}catch(e){return f;}},
     set(k,v){try{const s=JSON.stringify(v);if(ok)localStorage.setItem(k,s);else mem[k]=s;}catch(e){}}};
 })();
-const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[]};
+const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.02.2';
+const APP_RELEASE='2026.12.02.3';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
@@ -1114,7 +1106,8 @@ const CLOUD={
 };
 if(!Array.isArray(CLOUD.peers))CLOUD.peers=[];
 
-async function pushMyBasket(){
+async function pushMyBasket(force=false){
+  if(!force&&ST.settings.autoSync===false)return false;
   const basket=ST.profile.id;
   try{
     let entries=Object.entries(ST.players)
@@ -1152,7 +1145,8 @@ async function pullFromPeer(peerId){
     return mergeBoard(entries);
   }catch(e){return{added:0,updated:0};}
 }
-async function syncAll(showToast){
+async function syncAll(showToast,force=false){
+  if(!force&&ST.settings.autoSync===false){updateSyncUI('idle');return{added:0,updated:0,skipped:true};}
   if(CLOUD.syncing)return;
   CLOUD.syncing=true;
   updateSyncUI('syncing');
@@ -1163,7 +1157,7 @@ async function syncAll(showToast){
       const r=await pullFromPeer(peer);
       total.added+=r.added;total.updated+=r.updated;
     }
-    await pushMyBasket();
+    await pushMyBasket(force);
     CLOUD.lastSync=Date.now();
     store.set('kg1.lastsync',CLOUD.lastSync);
     updateSyncUI('done');
@@ -1226,7 +1220,7 @@ function updateSyncUI(state){
     setTimeout(()=>{el.style.opacity='.55';},2000);
   }else{
     const n=CLOUD.peers.length;
-    el.textContent=n>0?`☁️ ${n}人と自動同期中`:'☁️ 個人バックアップ';
+    el.textContent=ST.settings.autoSync===false?'☁️ 自動同期OFF':(n>0?`☁️ ${n}人と自動同期中`:'☁️ 接続した友達なし');
     el.style.opacity='.55';
   }
 }
@@ -1371,10 +1365,10 @@ $('btnWeakReview').addEventListener('click',()=>{
 /* ================= 同期UI ================= */
 $('btnSyncNow').addEventListener('click',async()=>{
   if(!CLOUD.peers.length){toast('接続中の友達がいません。リンクを共有してみよう','🤝');return;}
-  await syncAll(true);
+  await syncAll(true,true);
 });
 $('btnBoardShare').addEventListener('click',async()=>{
-  await pushMyBasket();
+  await pushMyBasket(true);
   const params=new URLSearchParams({p:ST.profile.id});
   let url='';
   if(location.origin&&location.origin!=='null')url=location.origin+location.pathname+'?'+params.toString();
@@ -1394,9 +1388,9 @@ $('btnBoardImport').addEventListener('click',()=>{
       else if(/^\d{3}-\d{3}$/.test(val)){peerId=val.replace('-','');}
       if(!/^\d{6}$/.test(peerId)){toast('形式が正しくないよ','⚠️');return false;}
       if(!addPeer(peerId)){toast('このリンクは既に接続済みか、自分自身のものです','ℹ️');return false;}
-      toast('友達と接続しました！同期を開始します','🤝');
+      toast(ST.settings.autoSync===false?'接続先を保存しました。自動同期はOFFです':'友達と接続しました！同期を開始します','🤝');
       unlock('peer');
-      syncAll(true);
+      if(ST.settings.autoSync!==false)syncAll(true);
     }},
      {label:'キャンセル',cls:'btn-ghost'}]);
   setTimeout(()=>{try{$('impBoardText').focus();}catch(e){}},400);});
@@ -1418,6 +1412,9 @@ function openSettings(){
        <button data-v="light" class="${s.theme==='light'?'on':''}">☀️ ライト</button>
        <button data-v="dark" class="${s.theme==='dark'?'on':''}">🌙 ダーク</button></div>
      <div class="swrow" style="margin-top:12px">振動<label class="sw"><input type="checkbox" id="setHaptic" ${s.haptic?'checked':''}><i></i></label></div>
+     <div class="label">ランキング自動同期</div>
+     <div class="swrow" style="margin-top:8px">接続した友達と自動同期<label class="sw"><input type="checkbox" id="setAutoSync" ${s.autoSync!==false?'checked':''}><i></i></label></div>
+     <p class="sub small">ONにすると、リンクで接続した相手とアプリ起動時・復帰時にランキングを同期します。OFFにすると自動の送受信を停止します。「今すぐ同期」や共有リンクは手動操作として利用できます。同期されるのはID・ニックネーム・対戦成績です。</p>
      <div class="label">毎日の学習リマインダー（最大3回）</div>
      <p class="sub small">設定した時刻に、アプリを開いている間だけ通知します。アプリを終了している間の配信にはサーバーが必要なため、この方式では保証できません。</p>
      <div class="row" style="gap:8px;margin-top:10px">
@@ -1450,6 +1447,11 @@ function openSettings(){
       s.theme=b.dataset.v;saveSettings();applyTheme();
       $('setTheme').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
     $('setHaptic').onchange=e=>{s.haptic=e.target.checked;saveSettings();vib(15);};
+    $('setAutoSync').onchange=e=>{
+      s.autoSync=e.target.checked;saveSettings();updateSyncUI('idle');
+      if(s.autoSync&&CLOUD.peers.length)syncAll(false);
+      toast(s.autoSync?'ランキングの自動同期をONにしました':'ランキングの自動同期をOFFにしました',s.autoSync?'☁️':'🔕');
+    };
     const reminderStatus=$('reminderStatus');
     const refreshReminderStatus=()=>{
       if(!('Notification' in window))reminderStatus.textContent='このブラウザは通知に対応していません。';
@@ -1612,12 +1614,12 @@ document.addEventListener('keydown',e=>{
 
 /* ================= 自動同期トリガー ================= */
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&CLOUD.peers.length>0){
+  if(ST.settings.autoSync!==false&&!document.hidden&&CLOUD.peers.length>0){
     if(Date.now()-CLOUD.lastSync>5*60*1000)syncAll(false);
   }
 });
 window.addEventListener('online',()=>{
-  if(CLOUD.peers.length>0)syncAll(true);
+  if(ST.settings.autoSync!==false&&CLOUD.peers.length>0)syncAll(true);
 });
 
 /* ================= PWA Service Worker 登録 ================= */
@@ -1634,7 +1636,7 @@ applyTheme();
 lensMetrics();
 renderHome();
 updateSyncUI('idle');
-if(CLOUD.peers.length>0)setTimeout(()=>syncAll(false),1200);
+if(ST.settings.autoSync!==false&&CLOUD.peers.length>0)setTimeout(()=>syncAll(false),1200);
 setTimeout(()=>pushMyBasket(),3000);
 checkAchievements();
 
@@ -1684,9 +1686,17 @@ function showReleaseNotes(){
        <b>✨ Liquid Glassナビゲーション</b>
        <p class="sub small" style="margin-top:5px">下部メニューの見た目を、透明感と読みやすさを両立するデザインに調整しました。</p>
      </div>
-     <div class="card" style="padding:14px">
+     <div class="card" style="padding:14px;margin-bottom:10px">
        <b>🔔 学習リマインダー</b>
        <p class="sub small" style="margin-top:5px">設定画面で1日最大3つの時刻を登録できます。通知許可が必要で、アプリを開いている間に通知します。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>☁️ ランキング自動同期のON/OFF</b>
+       <p class="sub small" style="margin-top:5px">設定から、リンクで接続した友達との自動同期を停止・再開できます。「今すぐ同期」は手動で実行できます。</p>
+     </div>
+     <div class="card" style="padding:14px">
+       <b>📘 新しいアプリアイコン</b>
+       <p class="sub small" style="margin-top:5px">英語の本と地球をモチーフにしたアイコンに変わりました。</p>
      </div>`,
     [{label:'使ってみる',cls:'btn-primary',cb:()=>{nav('home');}}]);
 }
