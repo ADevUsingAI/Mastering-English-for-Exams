@@ -245,12 +245,14 @@ html[data-theme=dark] #tabbar{
   background:linear-gradient(180deg,rgba(255,255,255,.24),transparent 48%)}
 html[data-theme=dark] #tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 48%)}
 #lens{position:absolute;top:5px;bottom:5px;left:0;width:80px;border-radius:30px;
-  background:rgba(46,107,79,.13);border:1px solid rgba(46,107,79,.12);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
-  will-change:transform;pointer-events:none;z-index:0;transition:background-color .45s}
+  background:rgba(110,178,145,.19);background:color-mix(in srgb,var(--green2) 18%,transparent);
+  border:1px solid rgba(255,255,255,.48);
+  box-shadow:0 3px 14px rgba(20,65,42,.10),inset 0 1px 0 rgba(255,255,255,.72),inset 0 -1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(14px) saturate(1.9);backdrop-filter:blur(14px) saturate(1.9);
+  transform-origin:center;will-change:transform;pointer-events:none;z-index:0;transition:background-color .45s,border-color .45s}
 html[data-theme=dark] #lens{
-  background:rgba(127,199,154,.15);border-color:rgba(127,199,154,.18);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  background:rgba(127,199,154,.19);border-color:rgba(255,255,255,.20);
+  box-shadow:0 3px 16px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.08)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sub);
   position:relative;z-index:1;transition:color .25s}
 .tab .icw{position:relative;width:25px;height:25px}
@@ -568,7 +570,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.02.3';
+const APP_RELEASE='2026.12.02.4';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
@@ -666,10 +668,15 @@ let SCR='home';
 const lens={x:0,v:0,idx:0,tw:0,raf:null,last:0};
 function lensMetrics(){lens.tw=$('tabbar').clientWidth/tabs.length;
   $('lens').style.width=(lens.tw-10)+'px';lens.x=lens.idx*lens.tw+5;lens.v=0;drawLens();}
-function drawLens(){const st=1+clamp(Math.abs(lens.v)/2600,0,.3);
-  $('lens').style.transform=`translate3d(${lens.x}px,0,0) scaleX(${st})`;}
-function lensTick(now){const dt=clamp((now-lens.last)/1000,.001,.032);lens.last=now;
-  const target=lens.idx*lens.tw+5,K=420,D=32;
+function drawLens(){
+  const speed=Math.abs(lens.v);
+  const sx=1+clamp(speed/1850,0,.24);
+  const sy=1-clamp(speed/9000,0,.035);
+  $('lens').style.transform=`translate3d(${lens.x}px,0,0) scaleX(${sx}) scaleY(${sy})`;
+}
+function lensTick(now){
+  const dt=clamp((now-lens.last)/1000,.001,.024);lens.last=now;
+  const target=lens.idx*lens.tw+5,K=500,D=29;
   lens.v+=(K*(target-lens.x)-D*lens.v)*dt;lens.x+=lens.v*dt;drawLens();
   if(Math.abs(target-lens.x)<.4&&Math.abs(lens.v)<4){lens.x=target;lens.v=0;drawLens();lens.raf=null;return;}
   lens.raf=requestAnimationFrame(lensTick);}
@@ -1423,6 +1430,7 @@ function openSettings(){
        <input class="field grow reminder-time" type="time" aria-label="通知時刻3" value="${esc(s.reminders[2]||'')}">
      </div>
      <p id="reminderStatus" class="sub small" style="margin-top:8px"></p>
+     <div id="reminderSavedList" class="col" style="gap:7px;margin-top:10px"></div>
      <div class="row" style="margin-top:8px">
        <button class="btn btn-line grow" id="btnReminderPermission">通知を許可する</button>
        <button class="btn btn-primary grow" id="btnReminderSave">時刻を保存</button>
@@ -1453,15 +1461,51 @@ function openSettings(){
       toast(s.autoSync?'ランキングの自動同期をONにしました':'ランキングの自動同期をOFFにしました',s.autoSync?'☁️':'🔕');
     };
     const reminderStatus=$('reminderStatus');
-    const refreshReminderStatus=()=>{
-      if(!('Notification' in window))reminderStatus.textContent='このブラウザは通知に対応していません。';
-      else if(Notification.permission==='granted')reminderStatus.textContent='通知は許可されています。設定時刻にアプリを開いていれば通知します。';
-      else if(Notification.permission==='denied')reminderStatus.textContent='通知が拒否されています。iPhone/Androidの設定から許可してください。';
-      else reminderStatus.textContent='通知はまだ許可されていません。先に「通知を許可する」を押してください。';
+    const isIOSDevice=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const isHomeScreenApp=!!(navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));
+    const cancelReminderNotifications=async(time)=>{
+      try{
+        if(!('serviceWorker' in navigator))return;
+        const reg=await navigator.serviceWorker.getRegistration();
+        if(!reg||!reg.getNotifications)return;
+        const notes=await reg.getNotifications();
+        notes.forEach(n=>{
+          const tag=n.tag||'';
+          if(tag.startsWith('kotoba-reminder-')&&(!time||tag.endsWith('_'+time)))n.close();
+        });
+      }catch(err){console.warn('Could not clear reminder notifications:',err);}
     };
+    const renderSavedReminders=()=>{
+      const box=$('reminderSavedList');
+      if(!box)return;
+      box.innerHTML=s.reminders.length?s.reminders.map(t=>
+        `<div class="row card" style="padding:9px 11px;border-radius:13px">
+          <span class="grow mono" style="font-weight:800">🔔 ${esc(t)}</span>
+          <button class="iconbtn" type="button" data-remove-reminder="${esc(t)}" aria-label="${esc(t)}の通知を削除" style="color:var(--ng)">削除</button>
+        </div>`).join(''):'<p class="sub small">登録済みの通知はありません。</p>';
+      box.querySelectorAll('[data-remove-reminder]').forEach(btn=>btn.addEventListener('click',async()=>{
+        const time=btn.dataset.removeReminder;
+        s.reminders=s.reminders.filter(x=>x!==time);
+        saveSettings();
+        await cancelReminderNotifications(time);
+        document.querySelectorAll('.reminder-time').forEach(input=>{if(input.value===time)input.value='';});
+        renderSavedReminders();
+        toast(time+'の通知設定を削除しました','🗑️');
+      }));
+    };
+    const refreshReminderStatus=()=>{
+      if(!window.isSecureContext)reminderStatus.textContent='HTTPS接続が必要です。';
+      else if(!('Notification' in window))reminderStatus.textContent='このブラウザは通知に対応していません。';
+      else if(isIOSDevice&&!isHomeScreenApp)reminderStatus.textContent='iPhoneでは「ホーム画面に追加」したアプリから通知を許可してください（iOS 16.4以降）。';
+      else if(Notification.permission==='granted')reminderStatus.textContent='通知は許可されています。現在の方式では、アプリを開いている間に設定時刻を確認します。';
+      else if(Notification.permission==='denied')reminderStatus.textContent='通知が拒否されています。iPhoneの「設定」→「通知」から変更してください。';
+      else reminderStatus.textContent='通知はまだ許可されていません。ボタンを押して許可してください。';
+    };
+    renderSavedReminders();
     refreshReminderStatus();
     $('btnReminderPermission').onclick=async()=>{
-      if(!('Notification' in window)){toast('このブラウザは通知に対応していません','⚠️');return;}
+      if(!window.isSecureContext||!('Notification' in window)){toast('この環境では通知を利用できません','⚠️');return;}
+      if(isIOSDevice&&!isHomeScreenApp){toast('先にSafariの共有メニューから「ホーム画面に追加」してください','ℹ️');return;}
       try{await Notification.requestPermission();refreshReminderStatus();
         toast(Notification.permission==='granted'?'通知を許可しました':'通知は許可されませんでした',Notification.permission==='granted'?'🔔':'ℹ️');}
       catch(err){console.warn('Notification permission failed:',err);toast('通知の許可を取得できませんでした','⚠️');}
@@ -1470,6 +1514,7 @@ function openSettings(){
       const times=[...document.querySelectorAll('.reminder-time')].map(el=>el.value).filter(Boolean);
       s.reminders=[...new Set(times)].sort();
       saveSettings();
+      renderSavedReminders();
       toast(s.reminders.length+'件のリマインダー時刻を保存しました','🔔');
       refreshReminderStatus();
     };
@@ -1693,6 +1738,14 @@ function showReleaseNotes(){
      <div class="card" style="padding:14px;margin-bottom:10px">
        <b>☁️ ランキング自動同期のON/OFF</b>
        <p class="sub small" style="margin-top:5px">設定から、リンクで接続した友達との自動同期を停止・再開できます。「今すぐ同期」は手動で実行できます。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>🔔 通知設定を整理</b>
+       <p class="sub small" style="margin-top:5px">設定済みのリマインダーを一覧から1件ずつ削除できます。iPhoneではホーム画面に追加したアプリから通知を許可してください。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>💧 Liquid Glassの動きを改善</b>
+       <p class="sub small" style="margin-top:5px">タブ切り替え時のガラスインジケーターに、速度に応じた伸縮と滑らかなスプリングを追加しました。</p>
      </div>
      <div class="card" style="padding:14px">
        <b>📘 新しいアプリアイコン</b>
