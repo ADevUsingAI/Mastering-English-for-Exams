@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8be0ff"/><stop offset=".55" stop-color="#36a8ef"/><stop offset="1" stop-color="#4265cf"/></linearGradient>
+ <linearGradient id="globe" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#baf4ff"/><stop offset=".5" stop-color="#40b8f4"/><stop offset="1" stop-color="#1674d5"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1a2"/><stop offset=".5" stop-color="#ffc83e"/><stop offset="1" stop-color="#f09b18"/></linearGradient>
+ <linearGradient id="page" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcecff"/></linearGradient>
+ <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#267ee4"/><stop offset="1" stop-color="#10418f"/></linearGradient>
+ <radialGradient id="shine" cx=".25" cy=".15" r=".85"><stop stop-color="#fff" stop-opacity=".72"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <clipPath id="clip"><rect x="12" y="12" width="488" height="488" rx="112"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+ <rect width="512" height="512" fill="url(#bg)"/>
+ <circle cx="256" cy="228" r="170" fill="url(#globe)" stroke="#e5fbff" stroke-width="10"/>
+ <path d="M142 140l22-20 31 5 16 24-13 22-29 5-13 31-28-5-14-28 12-20zM260 115l31-12 34 16 7 26-18 17 11 25-23 22-30-12-18-31 8-23zM330 206l28-13 34 16 18 29-21 19-8 34-26 7-21-27-23-13 9-29zM198 244l28-16 27 16 3 29-24 23-31-10-16-22z" fill="#b7f1d4" opacity=".95"/>
+ <path d="M90 197c30-96 122-151 211-130" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".35"/>
+ <g fill="url(#gold)" stroke="#fff3b7" stroke-width="5" stroke-linejoin="round">
+  <path d="M183 93l-20-38-16 43-43-12 27 43 125 16 125-16 27-43-43 12-16-43-20 38-73-31z"/>
+  <path d="M128 122h256l-14 35H142z"/>
+ </g>
+ <g fill="#fff6be"><circle cx="103" cy="194" r="8"/><circle cx="416" cy="151" r="7"/><path d="M421 220l8 18 18 8-18 8-8 18-8-18-18-8 18-8z"/><path d="M90 278l6 13 13 6-13 6-6 13-6-13-13-6 13-6z"/></g>
+ <path d="M70 345c54-20 110-27 186-25 78-2 132 5 186 25v111H70z" fill="url(#cover)" stroke="#0e4a9e" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M84 332c59-26 116-26 172 6 56-32 113-32 172-6v102c-58-25-116-24-172 9-56-33-114-34-172-9z" fill="url(#page)" stroke="#d9eaff" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M256 338v105" stroke="#a8c9ec" stroke-width="6" stroke-linecap="round"/>
+ <path d="M256 443l-24-9v45l24-12 24 12v-45z" fill="url(#gold)" stroke="#e99a19" stroke-width="4" stroke-linejoin="round"/>
+ <text x="170" y="395" font-family="Arial,sans-serif" font-size="51" font-weight="900" fill="#1d579d" text-anchor="middle">A</text>
+ <text x="256" y="390" font-family="Arial,sans-serif" font-size="51" font-weight="900" fill="#1d579d" text-anchor="middle">B</text>
+ <text x="342" y="395" font-family="Arial,sans-serif" font-size="51" font-weight="900" fill="#1d579d" text-anchor="middle">C</text>
+ <path d="M24 18h464v476H24z" fill="url(#shine)" opacity=".22"/>
+ <rect x="12" y="12" width="488" height="488" rx="112" fill="none" stroke="#fff" stroke-width="10" opacity=".7"/>
+</g>
+</svg>
