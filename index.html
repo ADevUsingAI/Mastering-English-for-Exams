@@ -571,7 +571,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.02.5';
+const APP_RELEASE='2026.12.02.6';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
@@ -1683,12 +1683,37 @@ window.addEventListener('online',()=>{
   if(ST.settings.autoSync!==false&&CLOUD.peers.length>0)syncAll(true);
 });
 
-/* ================= PWA Service Worker 登録 ================= */
+/* ================= PWA Service Worker 登録・更新 ================= */
 if('serviceWorker' in navigator){
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js',{scope:'./'})
-      .then(reg=>{console.log('SW registered:',reg.scope);})
-      .catch(err=>{console.warn('SW registration failed:',err);});
+  let refreshingAfterUpdate=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(refreshingAfterUpdate)return;
+    refreshingAfterUpdate=true;
+    window.location.reload();
+  });
+  window.addEventListener('load',async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register('./sw.js',{
+        scope:'./',
+        updateViaCache:'none'
+      });
+      console.log('SW registered:',reg.scope);
+      // 起動時にもサーバー上の最新版を確認。iOSホーム画面アプリでも更新確認を行う。
+      await reg.update();
+      // インストール済みの新しいWorkerが待機していれば、即時反映を促す。
+      if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+      reg.addEventListener('updatefound',()=>{
+        const installing=reg.installing;
+        if(!installing)return;
+        installing.addEventListener('statechange',()=>{
+          if(installing.state==='installed'&&navigator.serviceWorker.controller){
+            if(reg.waiting)reg.waiting.postMessage({type:'SKIP_WAITING'});
+          }
+        });
+      });
+    }catch(err){
+      console.warn('SW registration/update failed:',err);
+    }
   });
 }
 
@@ -1762,6 +1787,14 @@ function showReleaseNotes(){
      <div class="card" style="padding:14px;margin-bottom:10px">
        <b>💧 Liquid Glassの動きを改善</b>
        <p class="sub small" style="margin-top:5px">タブ切り替え時のガラスインジケーターに、速度に応じた伸縮と滑らかなスプリングを追加しました。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>🗑️ リマインダーを一括削除</b>
+       <p class="sub small" style="margin-top:5px">設定画面から、登録済みの通知時刻をまとめて削除できるようになりました。1件ずつの削除も引き続き利用できます。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>🔄 iPhoneでの更新反映を改善</b>
+       <p class="sub small" style="margin-top:5px">アプリ起動時に最新版を確認し、新しいService Workerが準備できたら画面を更新します。</p>
      </div>
      <div class="card" style="padding:14px">
        <b>📘 新しいアプリアイコン</b>
