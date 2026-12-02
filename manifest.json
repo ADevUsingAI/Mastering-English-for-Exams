@@ -7,45 +7,19 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
-  "background_color": "#F6F1E6",
-  "theme_color": "#2E6B4F",
+  "background_color": "#F4F2F8",
+  "theme_color": "#3985D9",
   "lang": "ja",
   "dir": "ltr",
   "categories": ["education", "productivity"],
   "icons": [
-    {
-      "src": "./apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
-    }
+    {"src": "./apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any"},
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
   ],
   "screenshots": [],
   "shortcuts": [
-    {
-      "name": "学習をスタート",
-      "short_name": "学習",
-      "url": "./?action=study",
-      "description": "15語の学習セッションをすぐに開始"
-    },
-    {
-      "name": "ランキング",
-      "short_name": "ランキング",
-      "url": "./?nav=rank",
-      "description": "みんなのスコアをチェック"
-    }
+    {"name": "学習をスタート", "short_name": "学習", "url": "./?action=study", "description": "15語の学習セッションをすぐに開始"},
+    {"name": "ランキング", "short_name": "ランキング", "url": "./?nav=rank", "description": "みんなのスコアをチェック"}
   ],
   "prefer_related_applications": false
 }
