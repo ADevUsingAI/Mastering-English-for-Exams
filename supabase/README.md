@@ -28,6 +28,12 @@ supabase test db
 
 If `supabase test db` is not available in the installed CLI version, use the documented CLI test command for that version and run SQL linting plus the app's browser tests.
 
+## Automated validation
+
+Pull requests that change `supabase/**` run a GitHub Actions job that starts an isolated local Supabase stack, rebuilds the database from migrations, and runs the pgTAP checks in `supabase/tests/`. This workflow uses no production credentials and does not connect to the hosted project.
+
+A green workflow verifies that the migration can be applied to a fresh local database and that the listed schema/RLS assertions pass. It is not a substitute for reviewing authorization behavior with separate real user sessions, load testing, or a staging deployment.
+
 ## Link and deploy (administrator only)
 
 A project owner/administrator must authenticate the Supabase CLI and link the intended project. Do not share database passwords, access tokens, or service-role keys in chat or commit them to Git.
