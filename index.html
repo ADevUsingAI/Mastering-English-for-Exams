@@ -1432,6 +1432,7 @@ function openSettings(){
      </div>
      <p id="reminderStatus" class="sub small" style="margin-top:8px"></p>
      <div id="reminderSavedList" class="col" style="gap:7px;margin-top:10px"></div>
+     <button class="btn btn-ghost" id="btnReminderDeleteAll" type="button" style="margin-top:4px;font-size:12px;color:var(--ng)">登録済みの通知をすべて削除</button>
      <div class="row" style="margin-top:8px">
        <button class="btn btn-line grow" id="btnReminderPermission">通知を許可する</button>
        <button class="btn btn-primary grow" id="btnReminderSave">時刻を保存</button>
@@ -1493,6 +1494,20 @@ function openSettings(){
         renderSavedReminders();
         toast(time+'の通知設定を削除しました','🗑️');
       }));
+    };
+    $('btnReminderDeleteAll').onclick=()=>{
+      if(!s.reminders.length){toast('削除する通知設定はありません','ℹ️');return;}
+      confirmSheet('通知設定をすべて削除しますか？',
+        '登録済みのリマインダー時刻をすべて削除し、表示中のリマインダー通知も閉じます。',
+        'すべて削除',async()=>{
+          const oldTimes=[...s.reminders];
+          s.reminders=[];
+          saveSettings();
+          document.querySelectorAll('.reminder-time').forEach(input=>{input.value='';});
+          await cancelReminderNotifications();
+          renderSavedReminders();
+          toast(oldTimes.length+'件の通知設定を削除しました','🗑️');
+        },true);
     };
     const refreshReminderStatus=()=>{
       if(!window.isSecureContext)reminderStatus.textContent='HTTPS接続が必要です。';

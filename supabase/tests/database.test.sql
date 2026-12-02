@@ -1,6 +1,6 @@
 begin;
 
-select plan(24);
+select plan(28);
 
 select has_table('public', 'profiles', 'profiles table exists');
 select has_table('public', 'friend_requests', 'friend_requests table exists');
@@ -42,6 +42,12 @@ select ok(
   ),
   'battle membership RLS helper exists'
 );
+
+
+select has_table('public', 'battle_invitations', 'battle invitations table exists');
+select has_table('public', 'app_notifications', 'app notifications table exists');
+select ok((select relrowsecurity from pg_class where oid = 'public.battle_invitations'::regclass), 'battle invitations RLS enabled');
+select ok((select relrowsecurity from pg_class where oid = 'public.app_notifications'::regclass), 'app notifications RLS enabled');
 
 select * from finish();
 rollback;
