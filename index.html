@@ -19,7 +19,8 @@
 
 <!-- ===== Favicon: ことばの森 オリジナルアイコン ===== -->
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="mask-icon" href="./icon.svg" color="#2E6B4F">
 <script>
 (function(){try{var s=JSON.parse(localStorage.getItem('kg1.settings')||'{}');var m=s.theme||'auto';
@@ -570,7 +571,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.02.4';
+const APP_RELEASE='2026.12.02.5';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
