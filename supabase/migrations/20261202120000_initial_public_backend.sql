@@ -316,25 +316,34 @@ create policy "ranking_scores_select_authenticated"
 on public.ranking_scores for select to authenticated
 using (true);
 
+-- SECURITY DEFINER helper avoids recursive RLS evaluation when a policy
+-- checks membership in battle_members itself.
+create or replace function public.is_battle_member(target_room_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select exists (
+    select 1
+    from public.battle_members bm
+    where bm.room_id = target_room_id
+      and bm.user_id = (select auth.uid())
+  );
+$;
+
+revoke all on function public.is_battle_member(uuid) from public;
+grant execute on function public.is_battle_member(uuid) to authenticated;
+
 -- Room membership and all authoritative battle writes are server-owned.
 create policy "battle_rooms_select_members"
 on public.battle_rooms for select to authenticated
-using (
-  exists (
-    select 1 from public.battle_members bm
-    where bm.room_id = id and bm.user_id = (select auth.uid())
-  )
-);
+using (public.is_battle_member(id));
 
 create policy "battle_members_select_room_peers"
 on public.battle_members for select to authenticated
-using (
-  exists (
-    select 1 from public.battle_members mine
-    where mine.room_id = battle_members.room_id
-      and mine.user_id = (select auth.uid())
-  )
-);
+using (public.is_battle_member(room_id));
 
 create policy "battle_answers_select_own"
 on public.battle_answers for select to authenticated
@@ -342,13 +351,7 @@ using (user_id = (select auth.uid()));
 
 create policy "battle_results_select_room_peers"
 on public.battle_results for select to authenticated
-using (
-  exists (
-    select 1 from public.battle_members mine
-    where mine.room_id = battle_results.room_id
-      and mine.user_id = (select auth.uid())
-  )
-);
+using (public.is_battle_member(room_id));
 
 create policy "push_subscriptions_select_own"
 on public.push_subscriptions for select to authenticated
