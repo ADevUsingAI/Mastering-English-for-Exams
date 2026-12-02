@@ -1,7 +1,7 @@
 /* ことばの森 — Service Worker
    GitHub Pages サブディレクトリ対応（相対パス使用） */
 
-const CACHE_NAME = 'kotoba-no-mori-v2';
+const CACHE_NAME = 'kotoba-no-mori-v3';
 const OFFLINE_URLS = [
   './',
   './index.html',
@@ -64,4 +64,15 @@ self.addEventListener('fetch', (event) => {
         });
       })
   );
+});
+/* 通知をタップしたら、既存のアプリ画面へ戻す */
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if ('focus' in client) return client.focus();
+    }
+    if (self.clients.openWindow) return self.clients.openWindow('./');
+  })());
 });
