@@ -324,14 +324,14 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $function$
   select exists (
     select 1
     from public.battle_members bm
     where bm.room_id = target_room_id
       and bm.user_id = (select auth.uid())
   );
-$;
+$function$;
 
 revoke all on function public.is_battle_member(uuid) from public;
 grant execute on function public.is_battle_member(uuid) to authenticated;
