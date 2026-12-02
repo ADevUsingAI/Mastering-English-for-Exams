@@ -1,13 +1,16 @@
 /* ことばの森 — Service Worker
    GitHub Pages サブディレクトリ対応（相対パス使用） */
 
-const CACHE_NAME = 'kotoba-no-mori-v10';
+const CACHE_NAME = 'kotoba-no-mori-v11';
 const OFFLINE_URLS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
-  './apple-touch-icon.png'
+  './apple-touch-icon-v2.png?v=20261203',
+  './icon-192.png?v=20261203',
+  './icon-512.png?v=20261203',
+  './favicon-32.png?v=20261203'
 ];
 
 /* 新しいWorkerへの即時切り替え要求 */
