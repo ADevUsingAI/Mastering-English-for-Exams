@@ -240,37 +240,25 @@ h2{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.03em}
 @keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
 #tabbar{position:fixed;z-index:50;left:0;right:0;margin:0 auto;bottom:calc(10px + var(--sab));
   width:min(520px,calc(100% - 20px));height:70px;border-radius:35px;display:flex;
-  background:linear-gradient(180deg,rgba(255,252,244,.74) 0%,rgba(255,252,244,.52) 100%);
-  -webkit-backdrop-filter:blur(30px) saturate(2.2) brightness(1.06);
-  backdrop-filter:blur(30px) saturate(2.2) brightness(1.06);
-  border:1px solid rgba(255,255,255,.45);
-  box-shadow:0 16px 48px rgba(50,45,20,.22),0 6px 16px rgba(50,45,20,.12),
-    inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.06),
-    inset 1px 0 0 rgba(255,255,255,.2),inset -1px 0 0 rgba(255,255,255,.2);
+  background:rgba(255,252,244,.78);background:color-mix(in srgb,var(--card) 76%,transparent);
+  -webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.48);
+  box-shadow:0 12px 36px rgba(35,45,35,.16),inset 0 1px 0 rgba(255,255,255,.68);
   transform:translate3d(0,0,0);isolation:isolate;overflow:hidden}
 html[data-theme=dark] #tabbar{
-  background:linear-gradient(180deg,rgba(24,33,27,.78) 0%,rgba(24,33,27,.55) 100%);
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:0 16px 48px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.35),
-    inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.35),
-    inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(255,255,255,.06)}
-#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;
-  background:radial-gradient(ellipse 130% 90% at 25% -20%,rgba(255,255,255,.55),transparent 45%),
-    radial-gradient(ellipse 90% 60% at 85% 120%,rgba(255,255,255,.18),transparent 55%);
-  pointer-events:none;z-index:0}
-html[data-theme=dark] #tabbar::before{
-  background:radial-gradient(ellipse 130% 90% at 25% -20%,rgba(255,255,255,.16),transparent 45%),
-    radial-gradient(ellipse 90% 60% at 85% 120%,rgba(255,255,255,.08),transparent 55%)}
-#tabbar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='1'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity:.055;mix-blend-mode:overlay}
+  background:rgba(24,33,27,.82);background:color-mix(in srgb,var(--card) 78%,transparent);
+  border-color:rgba(255,255,255,.16);
+  box-shadow:0 12px 36px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.16)}
+#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.24),transparent 48%)}
+html[data-theme=dark] #tabbar::before{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 48%)}
 #lens{position:absolute;top:5px;bottom:5px;left:0;width:80px;border-radius:30px;
-  background:linear-gradient(180deg,rgba(231,239,226,.95),rgba(231,239,226,.72));
-  box-shadow:0 2px 10px rgba(50,60,35,.15),inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.05);
+  background:rgba(46,107,79,.13);border:1px solid rgba(46,107,79,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
   will-change:transform;pointer-events:none;z-index:0;transition:background-color .45s}
 html[data-theme=dark] #lens{
-  background:linear-gradient(180deg,rgba(36,49,41,.95),rgba(36,49,41,.75));
-  box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.3)}
+  background:rgba(127,199,154,.15);border-color:rgba(127,199,154,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--sub);
   position:relative;z-index:1;transition:color .25s}
 .tab .icw{position:relative;width:25px;height:25px}
@@ -282,6 +270,10 @@ html[data-theme=dark] #lens{
 .tab.on .f{display:block;animation:pop .38s var(--spring)}
 .tab:active .icw{transform:scale(.85);transition:transform .15s}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
+@media (prefers-reduced-transparency: reduce){
+  #tabbar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html[data-theme=dark] #tabbar{background:var(--card)}
+}
 #toast{position:fixed;z-index:200;top:calc(12px + var(--sat));left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 32px);
   display:flex;align-items:center;gap:9px;padding:11px 18px;border-radius:999px;background:var(--ink);color:var(--bg);
   font-size:13.5px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);
@@ -694,6 +686,16 @@ window.addEventListener('resize',()=>{lensMetrics();sizeConfetti();});
 const enterHooks={home:renderHome,study:enterStudy,battle:renderBattle,rank:renderRank};
 function battleActive(){return !!(S&&S.battle&&STUDY.view==='session');}
 function nav(name){
+  /* ソロ学習中の画面離脱は、遷移経路に関係なく必ず確認する */
+  if(S&&STUDY.view==='session'&&!S.battle&&name!=='study'){
+    if(sheetOpen)return;
+    confirmSheet('学習を中断しますか？','ここまでの回答は記録されています。','中断する',()=>{
+      endSession();
+      setStudyView('setup');
+      nav(name);
+    },true);
+    return;
+  }
   if(name==='settings'){openSettings();return;}
   if(battleActive()&&name!=='study'){toast('対戦中です。終了してから移動してね','⚔️');return;}
   if(name===SCR)return;
@@ -1148,22 +1150,31 @@ async function syncAll(showToast){
   if(CLOUD.syncing)return;
   CLOUD.syncing=true;
   updateSyncUI('syncing');
-  let total={added:0,updated:0};
-  for(const peer of CLOUD.peers){
-    if(peer===ST.profile.id)continue;
-    const r=await pullFromPeer(peer);
-    total.added+=r.added;total.updated+=r.updated;
+  const total={added:0,updated:0};
+  try{
+    for(const peer of CLOUD.peers){
+      if(peer===ST.profile.id)continue;
+      const r=await pullFromPeer(peer);
+      total.added+=r.added;total.updated+=r.updated;
+    }
+    await pushMyBasket();
+    CLOUD.lastSync=Date.now();
+    store.set('kg1.lastsync',CLOUD.lastSync);
+    updateSyncUI('done');
+    checkAchievements();
+    if(showToast&&(total.added+total.updated)>0){
+      toast(`${total.added}人追加・${total.updated}人更新を同期しました`,'☁️');
+    }
+    if(SCR==='rank')renderRank();
+    return total;
+  }catch(err){
+    console.warn('Ranking sync failed:',err);
+    updateSyncUI('idle');
+    if(showToast)toast('ランキング同期に失敗しました。通信状態を確認してね','⚠️');
+    return total;
+  }finally{
+    CLOUD.syncing=false;
   }
-  await pushMyBasket();
-  CLOUD.lastSync=Date.now();
-  store.set('kg1.lastsync',CLOUD.lastSync);
-  CLOUD.syncing=false;
-  updateSyncUI('done');
-  checkAchievements();
-  if(showToast&&(total.added+total.updated)>0){
-    toast(`${total.added}人追加・${total.updated}人更新を同期しました`,'☁️');
-  }
-  if(SCR==='rank')renderRank();
 }
 function addPeer(id){
   if(!id||typeof id!=='string'||!/^\d{6}$/.test(id))return false;
@@ -1216,9 +1227,19 @@ function updateSyncUI(state){
 
 /* ================= 対戦結果 ================= */
 function finishBattle(){
+  if(!S||!S.battle)return;
   clearInterval(S.tid);
   const code=S.code,score=S.score,correct=S.correct,total=S.qs.length,secs=Math.round((Date.now()-S.t0)/1000);
   const rc=mkResult();
+  /* 自分のユーザーIDにも対戦成績を確実に記録してからクラウドへ送る */
+  const me=ST.players[ST.profile.id]||(ST.players[ST.profile.id]={n:ST.profile.name,best:0,plays:0,k:0,t:0,last:0,hashes:[]});
+  me.n=ST.profile.name;
+  me.plays=clamp((me.plays||0)+1,0,9999);
+  me.k=clamp((me.k||0)+correct,0,99999);
+  me.t=clamp((me.t||0)+total,0,99999);
+  me.best=Math.max(me.best||0,score);
+  me.last=Date.now();
+  savePlayers();
   const ch=ST.chal[code]||(ST.chal[code]={plays:0,best:0,last:0});
   ch.plays++;ch.best=Math.max(ch.best,score);ch.last=Date.now();saveChal();
   pushHist('対戦',correct,total,fmtCode(code));
