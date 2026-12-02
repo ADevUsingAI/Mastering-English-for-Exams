@@ -574,8 +574,10 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
     get(k,f){try{const v=ok?localStorage.getItem(k):mem[k];return v?JSON.parse(v):f;}catch(e){return f;}},
     set(k,v){try{const s=JSON.stringify(v);if(ok)localStorage.setItem(k,s);else mem[k]=s;}catch(e){}}};
 })();
-const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz'};
+const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[]};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
+const APP_RELEASE='2026.12.02.2';
+const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
   profile:store.get('kg1.profile',null),
@@ -585,6 +587,8 @@ const ST={
   unlocks:store.get('kg1.unlocks',{})
 };
 if(!Array.isArray(ST.settings.levels)||!ST.settings.levels.length)ST.settings.levels=[1,2,3];
+if(!Array.isArray(ST.settings.reminders))ST.settings.reminders=[];
+ST.settings.reminders=ST.settings.reminders.filter(t=>typeof t==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)).slice(0,3);
 if(!ST.profile){
   const old=store.get('em3.profile',null);
   ST.profile=(old&&old.id)?{id:String(old.id),name:String(old.name||''),created:old.created||Date.now()}
@@ -1414,6 +1418,18 @@ function openSettings(){
        <button data-v="light" class="${s.theme==='light'?'on':''}">☀️ ライト</button>
        <button data-v="dark" class="${s.theme==='dark'?'on':''}">🌙 ダーク</button></div>
      <div class="swrow" style="margin-top:12px">振動<label class="sw"><input type="checkbox" id="setHaptic" ${s.haptic?'checked':''}><i></i></label></div>
+     <div class="label">毎日の学習リマインダー（最大3回）</div>
+     <p class="sub small">設定した時刻に、アプリを開いている間だけ通知します。アプリを終了している間の配信にはサーバーが必要なため、この方式では保証できません。</p>
+     <div class="row" style="gap:8px;margin-top:10px">
+       <input class="field grow reminder-time" type="time" aria-label="通知時刻1" value="${esc(s.reminders[0]||'')}">
+       <input class="field grow reminder-time" type="time" aria-label="通知時刻2" value="${esc(s.reminders[1]||'')}">
+       <input class="field grow reminder-time" type="time" aria-label="通知時刻3" value="${esc(s.reminders[2]||'')}">
+     </div>
+     <p id="reminderStatus" class="sub small" style="margin-top:8px"></p>
+     <div class="row" style="margin-top:8px">
+       <button class="btn btn-line grow" id="btnReminderPermission">通知を許可する</button>
+       <button class="btn btn-primary grow" id="btnReminderSave">時刻を保存</button>
+     </div>
      <div class="label">データ</div>
      <p class="sub small">学習履歴・お気に入り・ランキングはこの端末に保存されています。</p>
      <button class="btn btn-danger" id="btnReset" style="margin-top:8px">すべてのデータを初期化</button>`,
@@ -1434,6 +1450,27 @@ function openSettings(){
       s.theme=b.dataset.v;saveSettings();applyTheme();
       $('setTheme').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
     $('setHaptic').onchange=e=>{s.haptic=e.target.checked;saveSettings();vib(15);};
+    const reminderStatus=$('reminderStatus');
+    const refreshReminderStatus=()=>{
+      if(!('Notification' in window))reminderStatus.textContent='このブラウザは通知に対応していません。';
+      else if(Notification.permission==='granted')reminderStatus.textContent='通知は許可されています。設定時刻にアプリを開いていれば通知します。';
+      else if(Notification.permission==='denied')reminderStatus.textContent='通知が拒否されています。iPhone/Androidの設定から許可してください。';
+      else reminderStatus.textContent='通知はまだ許可されていません。先に「通知を許可する」を押してください。';
+    };
+    refreshReminderStatus();
+    $('btnReminderPermission').onclick=async()=>{
+      if(!('Notification' in window)){toast('このブラウザは通知に対応していません','⚠️');return;}
+      try{await Notification.requestPermission();refreshReminderStatus();
+        toast(Notification.permission==='granted'?'通知を許可しました':'通知は許可されませんでした',Notification.permission==='granted'?'🔔':'ℹ️');}
+      catch(err){console.warn('Notification permission failed:',err);toast('通知の許可を取得できませんでした','⚠️');}
+    };
+    $('btnReminderSave').onclick=()=>{
+      const times=[...document.querySelectorAll('.reminder-time')].map(el=>el.value).filter(Boolean);
+      s.reminders=[...new Set(times)].sort();
+      saveSettings();
+      toast(s.reminders.length+'件のリマインダー時刻を保存しました','🔔');
+      refreshReminderStatus();
+    };
     $('btnReset').onclick=()=>{
       confirmSheet('データを初期化しますか？','学習履歴・お気に入り・ランキング・同期接続がすべて削除されます。この操作は取り消せません。','初期化する',()=>{
         try{['kg1.stats','kg1.players','kg1.chal','kg1.settings','kg1.unlocks','kg1.peers','kg1.lastsync','em3.profile','em3.stats'].forEach(k=>localStorage.removeItem(k));}catch(e){}
@@ -1600,6 +1637,64 @@ updateSyncUI('idle');
 if(CLOUD.peers.length>0)setTimeout(()=>syncAll(false),1200);
 setTimeout(()=>pushMyBasket(),3000);
 checkAchievements();
+
+/* ================= ローカル学習リマインダー =================
+   外部API不要。アプリが開いている間のみ、端末の通知APIで表示する。
+   アプリ終了中の定時配信はWeb Pushサーバーが必要なため対象外。 */
+function checkLocalReminders(){
+  if(document.hidden||!ST.settings.reminders.length||!('Notification' in window)||Notification.permission!=='granted')return;
+  const now=new Date(),hh=String(now.getHours()).padStart(2,'0'),mm=String(now.getMinutes()).padStart(2,'0');
+  const time=hh+':'+mm,day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  if(!ST.settings.reminders.includes(time))return;
+  const sent=store.get('kg1.reminders.sent',{});
+  const key=day+'_'+time;
+  if(sent[key])return;
+  sent[key]=true;
+  const keys=Object.keys(sent);
+  if(keys.length>40)keys.slice(0,keys.length-40).forEach(k=>delete sent[k]);
+  store.set('kg1.reminders.sent',sent);
+  const options={body:'英単語を少しだけ進めよう。今日の積み重ねが力になるよ。',tag:'kotoba-reminder-'+key,renotify:false};
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification('ことばの森 🌿',options))
+      .catch(err=>{console.warn('Reminder notification failed:',err);});
+  }else{
+    try{new Notification('ことばの森 🌿',options);}catch(err){console.warn('Reminder notification failed:',err);}
+  }
+}
+setInterval(checkLocalReminders,15000);
+document.addEventListener('visibilitychange',checkLocalReminders);
+window.addEventListener('focus',checkLocalReminders);
+
+/* ================= 初回アップデート案内 ================= */
+function showReleaseNotes(){
+  if(store.get('kg1.releaseSeen','')===APP_RELEASE)return;
+  if(!hadExistingInstall){store.set('kg1.releaseSeen',APP_RELEASE);return;}
+  store.set('kg1.releaseSeen',APP_RELEASE);
+  sheet('アップデートしました 🌿',
+    `<p class="sub small" style="margin-bottom:12px">ことばの森が新しくなりました。今回の変更点を紹介します。</p>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>🏆 ランキング同期の改善</b>
+       <p class="sub small" style="margin-top:5px">対戦後の自分の成績をユーザーIDに保存してから同期するようになりました。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>🛑 学習中の終了確認</b>
+       <p class="sub small" style="margin-top:5px">単語練習中に下部タブで移動するときも、確認が表示されます。「キャンセル」で学習を続け、「中断する」で移動できます。</p>
+     </div>
+     <div class="card" style="padding:14px;margin-bottom:10px">
+       <b>✨ Liquid Glassナビゲーション</b>
+       <p class="sub small" style="margin-top:5px">下部メニューの見た目を、透明感と読みやすさを両立するデザインに調整しました。</p>
+     </div>
+     <div class="card" style="padding:14px">
+       <b>🔔 学習リマインダー</b>
+       <p class="sub small" style="margin-top:5px">設定画面で1日最大3つの時刻を登録できます。通知許可が必要で、アプリを開いている間に通知します。</p>
+     </div>`,
+    [{label:'使ってみる',cls:'btn-primary',cb:()=>{nav('home');}}]);
+}
+function scheduleReleaseNotes(attempt){
+  if(sheetOpen&&attempt<10){setTimeout(()=>scheduleReleaseNotes(attempt+1),700);return;}
+  if(!sheetOpen)showReleaseNotes();
+}
+setTimeout(()=>scheduleReleaseNotes(0),1100);
 
 })();
 </script>
