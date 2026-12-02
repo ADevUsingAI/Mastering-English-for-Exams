@@ -692,7 +692,9 @@ function nav(name){
     confirmSheet('学習を中断しますか？','ここまでの回答は記録されています。','中断する',()=>{
       endSession();
       setStudyView('setup');
+      closeSheet();
       nav(name);
+      return false;
     },true);
     return;
   }
