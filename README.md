@@ -118,3 +118,59 @@ iOSでは、ホーム画面に追加したWebアプリとSafariの通常タブ�
 - アプリリリース: `2026.12.02.5`
 - Service Workerキャッシュ: `kotoba-no-mori-v6`
 - iPhoneホーム画面用PNGアイコンを追加済み
+
+## バックエンド選定方針（2026-12-02）
+
+このプロジェクトでは、利用者に外部サービスのアカウント作成、APIキー取得、環境変数設定、デプロイ操作を求めないことを最優先条件とします。
+
+### 結論
+
+**現状のGitHub Pages公開環境に、利用者の追加作業なしで安全な共通バックエンドを新設する方法はありません。**
+
+GitHub Pagesは静的ファイルの配信サービスです。ブラウザだけで安全な秘密鍵を保持することはできず、認証・対戦状態・ランキングを信頼できる形で管理するには、管理者が所有するバックエンドプロジェクトとサーバー側の設定が必要です。公開APIキーをHTMLへ埋め込むだけでは、サーバー権限や秘密情報を安全に保護できません。
+
+したがって、外部サービスのプロジェクトを作成・所有・公開できる管理者がいない状態で、オンライン招待、10人対戦、サーバー通知を「実装済み」と表示しません。
+
+### 調査した候補
+
+| サービス | 強み | 無料枠・運用上の注意 | 今回の判断 |
+|---|---|---|---|
+| Convex | リアクティブなクエリが標準でリアルタイム同期。TypeScriptでサーバー処理を実装できる | 無料枠は関数呼び出し・DB容量・I/O等に上限。プロジェクト作成とデプロイが必要 | リアルタイム対戦の第一候補。ただし利用者ゼロ作業の条件を満たさない |
+| Supabase | PostgreSQL、認証、Realtime、Edge Functionsを統合 | FreeはDB 500MB、MAU 50,000、Realtimeメッセージ月200万等。Freeプロジェクトは1週間非アクティブで一時停止 | データ整合性・ランキング管理の有力候補。ただし初期設定・プロジェクト所有が必要 |
+| Appwrite | 認証、データベース、Functions、Realtimeを統合 | FreeのRealtimeは月200万メッセージ・同時接続250。上限到達時は機能が停止し得る | 機能は豊富だが、プロジェクト作成・デプロイが必要 |
+| Firebase | Googleの認証・データベース・通知エコシステム | Sparkで使える機能とBlaze等が必要な機能が異なる。サーバー処理・Push送信の構成が必要 | iOS Web Pushも含めて構成可能だが、完全自動で導入できるわけではない |
+| Nhost | PostgreSQL、GraphQL、認証、Realtime | 無料枠に容量・稼働条件がある | SQL/GraphQL志向なら候補。今回の導入容易性では優位性が決定的でない |
+| Back4App | Parse ServerベースのBaaS | 無料枠のリクエスト・DB容量・転送量に制限 | 小規模試作向け。長期の対戦基盤としては優先度を下げる |
+
+### 参考資料（公式）
+
+- Convex Realtime: https://docs.convex.dev/realtime
+- Convex limits: https://docs.convex.dev/production/state/limits
+- Supabase pricing: https://supabase.com/pricing
+- Supabase Realtime limits: https://supabase.com/docs/guides/realtime/limits
+- Supabase billing: https://supabase.com/docs/guides/platform/billing-on-supabase
+- Appwrite Free plan: https://appwrite.io/docs/advanced/billing/free
+- Appwrite Realtime usage enforcement: https://appwrite.io/changelog/entry/2026-03-19
+- Firebase pricing: https://firebase.google.com/pricing
+
+### 現在の実装に関する注意
+
+ランキング同期は、アプリ内に設定された共有バスケットを利用する既存方式です。これは認証済みユーザーDBではありません。6桁IDは本人確認情報ではなく、クライアントから送信されたスコアもサーバー検証済みとは扱えません。共有データは改ざん・なりすまし・上書きの可能性があるため、公式大会や価値のある報酬の判定には使用しないでください。
+
+### 今後の実装境界
+
+利用者に追加作業を求めない範囲で、次を継続します。
+
+- 端末内の学習記録・復習・お気に入りの改善
+- 対戦コード／結果コードのローカル利用性・共有体験の改善
+- データのエクスポート／インポートなど、端末変更への備え
+- オフライン動作、アクセシビリティ、iPhone実機互換性の改善
+
+一方、次の機能は管理者がバックエンドを所有・設定・公開できるまで未実装として扱います。
+
+- ID検索と友達招待のサーバー仲介
+- 最大10人の同時オンライン対戦
+- 認証済み・改ざん耐性のあるランキング
+- アプリ終了中のサーバー送信Web Push
+
+**無料枠の存在だけを理由に、ユーザーが使える状態まで完成したとは判断しません。** 無料枠の内容・停止条件・利用規約は変更されるため、導入時に公式情報を再確認します。
