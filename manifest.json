@@ -11,7 +11,7 @@
   ],
   "orientation": "portrait-primary",
   "background_color": "#06315D",
-  "theme_color": "#06315D",
+  "theme_color": "#047BAA",
   "lang": "ja",
   "dir": "ltr",
   "categories": [
@@ -20,22 +20,22 @@
   ],
   "icons": [
     {
-      "src": "./apple-touch-icon-v3.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
+      "src": "./icon-20261204.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "./icon-maskable.svg",
+      "src": "./icon-maskable-20261204.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "maskable"
+    },
+    {
+      "src": "./apple-touch-icon-20261204.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ],
   "shortcuts": [

@@ -125,9 +125,9 @@ iOSでは、ホーム画面に追加したWebアプリとSafariの通常タブ�
 
 ## 現在のリリース
 
-- アプリリリース: `2026.12.02.5`
-- Service Workerキャッシュ: `kotoba-no-mori-v6`
-- iPhoneホーム画面用PNGアイコンを追加済み
+- アプリリリース: `2026.12.04.1`
+- Service Workerキャッシュ: `kotoba-no-mori-v16`
+- 全プラットフォーム向けアイコンセット: `2026-12-04`
 
 ## バックエンド選定方針（2026-12-02）
 
@@ -190,9 +190,17 @@ GitHub Pagesは静的ファイルの配信サービスです。ブラウザだ�
 利用者は友達に紹介する程度の小規模を想定しています。無料枠の容量はConvex・Supabaseとも十分な可能性がありますが、外部サービスの管理者による初期設定・公開は依然必要です。詳細な比較と推奨順位は [BACKEND_RESEARCH.md](./BACKEND_RESEARCH.md) を参照してください。
 
 
-## App icon assets (2026-12-03 v3)
+## アイコン仕様（2026-12-04）
 
-- `favicon-v3.svg`: scalable browser favicon
-- `icon.svg`: primary scalable PWA icon
-- `icon-maskable.svg`: Android maskable icon with an inset safe area
-- HTML, manifest, and service worker reference only the versioned v3 artwork; service worker cache is `kotoba-no-mori-v14`.
+新しい「ことばの森」マスコット（本を読む芽の精）を全プラットフォームで共通使用します。古いv2/v3アイコンはHTML・Manifest・Service Workerから参照せず、リポジトリから整理します。
+
+- `icon-20261204.svg`: ブラウザのSVG faviconとPWAの標準アイコン
+- `icon-maskable-20261204.svg`: Android等のマスク適用向け。主要モチーフを安全領域内に縮小
+- `apple-touch-icon-20261204.png`: iOS/iPadOSホーム画面向け180×180 PNG
+- HTMLはSVGを優先し、PNGをフォールバックとして宣言
+- ManifestはSVG（any / maskable）とApple Touch PNGを宣言
+- Service Workerのキャッシュ名を更新し、旧キャッシュをactivate時に削除
+- アイコンのURL自体をバージョン付きにして、同じURLに古いアイコンが残る問題を軽減
+
+OS・ブラウザごとにアイコンの取得仕様やキャッシュ期間は異なります。対応形式を網羅しても、すべての旧端末・旧ブラウザで即時更新を保証することはできません。iOSの既存ホーム画面アイコンはOS側に保持される場合があるため、変更後も古い場合はホーム画面のショートカットを削除してSafariから再追加してください。
+
