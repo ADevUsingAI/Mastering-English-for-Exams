@@ -6,8 +6,12 @@ const OFFLINE_URLS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon.svg?v=20261203',
+  './favicon.ico?v=20261203',
+  './favicon-32.png?v=20261203',
   './apple-touch-icon-v2.png?v=20261203',
+  './apple-touch-icon-v2.png?v=20261203',
+  './icon-maskable.svg?v=20261203',
   './icon-192.png?v=20261203',
   './icon-512.png?v=20261203',
   './favicon-32.png?v=20261203'

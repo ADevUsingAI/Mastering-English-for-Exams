@@ -32,6 +32,12 @@
       "purpose": "any"
     },
     {
+      "src": "./icon-maskable.svg?v=20261203",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    },
+    {
       "src": "./apple-touch-icon-v2.png?v=20261203",
       "sizes": "180x180",
       "type": "image/png",

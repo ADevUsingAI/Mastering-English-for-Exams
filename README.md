@@ -1,6 +1,6 @@
 # ことばの森 — 英単語マスター
 
-英単語・英熟語を少しずつ学習し、学習履歴を記録できる日本語対応のPWAです。スマートフォン、とくにiPhoneのSafari／ホーム画面からの利用を想定しています。
+英単語・英熟語を少しずつ学習し、学習履歴を記録できる日本語対応のPWAです。iPhone・iPad・Android・Windows・macOSなどのブラウザから利用できるレスポンシブPWAです。
 
 **公開アプリ:** https://adevusingai.github.io/Mastering-English-for-Exams/  
 **リポジトリ:** https://github.com/ADevUsingAI/Mastering-English-for-Exams
@@ -22,7 +22,7 @@
 - 触覚フィードバック設定
 - 最大3件の学習リマインダー時刻の登録・削除
 - オフライン利用を補助するService Workerキャッシュ
-- iPhoneホーム画面用アイコン（PNG）とブラウザ用SVGファビコン
+- iOS/iPadOS用Apple Touch Icon、Android PWA用192/512px PNG、maskable SVG、SVG favicon、複数サイズを含むICO favicon
 
 ## デザインシステム
 
