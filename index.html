@@ -805,7 +805,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.03.3';
+const APP_RELEASE='2026.12.03.4';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
