@@ -95,8 +95,8 @@ iOSでは、ホーム画面に追加したWebアプリとSafariの通常タブ�
 | `index.html` | アプリ本体、画面、スタイル、学習・設定ロジック |
 | `manifest.json` | PWAの名前、起動方法、アイコンなど |
 | `sw.js` | オフライン用キャッシュ、通知クリック処理 |
-| `icon.svg` | ブラウザ用SVGアイコン |
-| `apple-touch-icon.png` | iPhoneホーム画面用PNGアイコン |
+| `icon-20261204.svg` / `icon-maskable-20261204.svg` | ブラウザ・PWA用SVGアイコン |
+| `apple-touch-icon-20261204.png` | iPhone・iPadホーム画面用180×180 PNGアイコン |
 
 外部ビルド工程を必要としない静的Webアプリです。公開先はGitHub Pagesです。
 
