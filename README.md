@@ -188,3 +188,11 @@ GitHub Pagesは静的ファイルの配信サービスです。ブラウザだ�
 ### 小規模利用を前提にしたバックエンド評価
 
 利用者は友達に紹介する程度の小規模を想定しています。無料枠の容量はConvex・Supabaseとも十分な可能性がありますが、外部サービスの管理者による初期設定・公開は依然必要です。詳細な比較と推奨順位は [BACKEND_RESEARCH.md](./BACKEND_RESEARCH.md) を参照してください。
+
+
+## App icon assets (2026-12-03 v3)
+
+- `favicon-v3.svg`: scalable browser favicon
+- `icon.svg`: primary scalable PWA icon
+- `icon-maskable.svg`: Android maskable icon with an inset safe area
+- HTML, manifest, and service worker reference only the versioned v3 artwork; service worker cache is `kotoba-no-mori-v14`.

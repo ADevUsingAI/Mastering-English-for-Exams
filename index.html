@@ -17,14 +17,11 @@
 <!-- ===== PWA Manifest ===== -->
 <link rel="manifest" href="./manifest.json">
 
-<!-- Cross-browser favicon and install icons -->
-<link rel="icon" href="./favicon.ico?v=20261203" sizes="any">
-<link rel="icon" type="image/svg+xml" href="./icon.svg?v=20261203" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261203">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261203">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-v2.png?v=20261203">
-<meta name="msapplication-TileColor" content="#3985D9">
-<meta name="msapplication-TileImage" content="./icon-192.png?v=20261203">
+<!-- Cross-platform scalable icon set, v3 -->
+<link rel="icon" type="image/svg+xml" href="./favicon-v3.svg" sizes="any">
+<link rel="icon" type="image/svg+xml" href="./icon.svg" sizes="any">
+<meta name="apple-mobile-web-app-title" content="ことばの森">
+<meta name="msapplication-TileColor" content="#06315D">
 <script>
 (function(){try{var s=JSON.parse(localStorage.getItem('kg1.settings')||'{}');var m=s.theme||'auto';
 var d=m==='dark'||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -482,6 +479,11 @@ button,.btn,.tab,.tile,.chip{touch-action:manipulation;-webkit-tap-highlight-col
 }
 
 /* ===== Direct-manipulation Liquid Glass lens ===== */
+#tabbar,.tab{touch-action:none}
+#lens{backface-visibility:hidden;will-change:transform}
+#lens.is-dragging{filter:saturate(1.12) brightness(1.035)}
+#lens::after{mix-blend-mode:screen}
+html[data-theme=dark] #lens::after{mix-blend-mode:screen;opacity:.72}
 #lens{
   pointer-events:auto;touch-action:none;cursor:grab;
   background:
@@ -801,7 +803,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.03.2';
+const APP_RELEASE='2026.12.03.3';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
@@ -951,16 +953,17 @@ tabs.forEach(t=>t.addEventListener('click',()=>nav(t.dataset.nav||'settings')));
   const bar=$('tabbar'),glass=$('lens');
   if(!bar||!glass)return;
   let active=null,lastX=0,lastTime=0,dragged=false,suppressClick=false;
-  const clampX=x=>clamp(x,5,Math.max(5,bar.clientWidth-lens.tw+5));
+  const clampX=x=>clamp(x,5,Math.max(5,(SCREENS.length-1)*lens.tw+5));
   function onDown(e){
     if(e.button!==undefined&&e.button!==0)return;
-    if(e.target!==glass&&!glass.contains(e.target))return;
-    if(reducedMotion)return;
-    const rect=bar.getBoundingClientRect();
+    const rect=bar.getBoundingClientRect(),glassRect=glass.getBoundingClientRect();
+    if(e.clientX<glassRect.left||e.clientX>glassRect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+    if(lens.raf){cancelAnimationFrame(lens.raf);lens.raf=null;}
+    lens.v=0;
     active={id:e.pointerId,startX:e.clientX,origin:lens.x,rect};
     lastX=e.clientX;lastTime=performance.now();dragged=false;
     glass.classList.add('is-dragging');
-    try{glass.setPointerCapture(e.pointerId);}catch(_){}
+    try{bar.setPointerCapture(e.pointerId);}catch(_){}
     e.preventDefault();
   }
   function onMove(e){
@@ -969,7 +972,7 @@ tabs.forEach(t=>t.addEventListener('click',()=>nav(t.dataset.nav||'settings')));
     if(Math.abs(dx)>2)dragged=true;
     lens.x=clampX(active.origin+dx);
     const now=performance.now(),dt=Math.max(.001,(now-lastTime)/1000);
-    lens.v=(e.clientX-lastX)/dt;
+    lens.v=clamp((e.clientX-lastX)/dt,-1800,1800);
     lastX=e.clientX;lastTime=now;
     const localY=clamp(e.clientY-active.rect.top,0,active.rect.height);
     glass.style.setProperty('--lens-light-x',((e.clientX-active.rect.left-lens.x+5)/Math.max(1,lens.tw-10)*100)+'%');
@@ -990,18 +993,19 @@ tabs.forEach(t=>t.addEventListener('click',()=>nav(t.dataset.nav||'settings')));
     }else{
       lensGo(tabs.findIndex(t=>t.dataset.nav===SCR));
     }
-    try{glass.releasePointerCapture(e.pointerId);}catch(_){}
+    try{bar.releasePointerCapture(e.pointerId);}catch(_){}
   }
   function onCancel(e){
     if(!active||e.pointerId!==active.id)return;
     active=null;glass.classList.remove('is-dragging');
     lensGo(tabs.findIndex(t=>t.dataset.nav===SCR));
   }
-  glass.addEventListener('pointerdown',onDown,{passive:false});
-  glass.addEventListener('pointermove',onMove,{passive:false});
-  glass.addEventListener('pointerup',onUp);
-  glass.addEventListener('pointercancel',onCancel);
-  glass.addEventListener('lostpointercapture',onCancel);
+  /* Tabs visually sit above the lens; capture gestures at the bar and start only on the lens. */
+  bar.addEventListener('pointerdown',onDown,{passive:false});
+  bar.addEventListener('pointermove',onMove,{passive:false});
+  bar.addEventListener('pointerup',onUp);
+  bar.addEventListener('pointercancel',onCancel);
+  bar.addEventListener('lostpointercapture',onCancel);
   bar.addEventListener('click',e=>{
     if(!suppressClick)return;
     suppressClick=false;e.preventDefault();e.stopImmediatePropagation();
