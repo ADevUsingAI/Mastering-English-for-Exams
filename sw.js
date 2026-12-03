@@ -9,6 +9,7 @@ const OFFLINE_URLS = [
   './favicon-v3.svg',
   './icon.svg',
   './icon-maskable.svg'
+  './apple-touch-icon-v3.png',
 ];
 
 /* 新しいWorkerへの即時切り替え要求 */
