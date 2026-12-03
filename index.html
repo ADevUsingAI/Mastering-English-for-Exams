@@ -1373,9 +1373,10 @@ async function syncAll(showToast,force=false){
     if(showToast&&success&&(total.added+total.updated)>0)
       toast(`${total.added}人追加・${total.updated}人更新を同期しました`,'☁️');
     if(SCR==='rank')renderRank();
+    updateSyncUI(success?'done':'error');
     return total;
   }catch(err){
-    console.warn('Ranking sync failed:',err);updateSyncUI('error');
+    console.warn('Ranking sync failed:',err);if(SCR==='rank')renderRank();updateSyncUI('error');
     if(showToast)toast('ランキング同期に失敗しました。通信状態を確認してね','⚠️');
     return total;
   }finally{CLOUD.syncing=false;}
