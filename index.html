@@ -480,6 +480,57 @@ button,.btn,.tab,.tile,.chip{touch-action:manipulation;-webkit-tap-highlight-col
 @media(prefers-reduced-motion:reduce){
  .rankrow,.card,.btn,.tab{transition:none!important}
 }
+
+/* ===== Direct-manipulation Liquid Glass lens ===== */
+#lens{
+  pointer-events:auto;touch-action:none;cursor:grab;
+  background:
+    radial-gradient(125% 85% at var(--lens-light-x,50%) var(--lens-light-y,0%),rgba(255,255,255,.82),rgba(255,255,255,.23) 34%,transparent 72%),
+    linear-gradient(145deg,rgba(255,255,255,.34),rgba(255,255,255,.08) 42%,rgba(255,255,255,.2));
+  border:1px solid rgba(255,255,255,.82);
+  box-shadow:
+    0 8px 24px rgba(30,55,70,.13),
+    inset 0 1.5px 0 rgba(255,255,255,.96),
+    inset 0 -1.5px 0 rgba(255,255,255,.30),
+    inset 1px 0 0 rgba(255,255,255,.38),
+    inset -1px 0 0 rgba(255,255,255,.38);
+  -webkit-backdrop-filter:blur(24px) saturate(2.25) brightness(1.08);
+  backdrop-filter:blur(24px) saturate(2.25) brightness(1.08);
+  transition:background-color .22s,border-color .22s,box-shadow .22s;
+}
+#lens::before{
+  content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.52),rgba(255,255,255,.07) 28%,transparent 58%,rgba(255,255,255,.16));
+  opacity:.9;
+}
+#lens::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+  background:radial-gradient(ellipse at var(--lens-light-x,50%) var(--lens-light-y,0%),rgba(255,255,255,.36),transparent 62%);
+}
+#lens.is-dragging{
+  cursor:grabbing;
+  transition:none;
+  box-shadow:
+    0 13px 32px rgba(30,55,70,.20),
+    0 0 0 1px rgba(255,255,255,.32),
+    inset 0 1.5px 0 rgba(255,255,255,1),
+    inset 0 -1.5px 0 rgba(255,255,255,.38),
+    inset 1px 0 0 rgba(255,255,255,.46),
+    inset -1px 0 0 rgba(255,255,255,.46);
+}
+#lens.is-dragging::before{opacity:1}
+html[data-theme=dark] #lens{
+  background:
+    radial-gradient(125% 85% at var(--lens-light-x,50%) var(--lens-light-y,0%),rgba(255,255,255,.34),rgba(255,255,255,.10) 34%,transparent 72%),
+    linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.035) 42%,rgba(255,255,255,.12));
+  border-color:rgba(255,255,255,.42);
+}
+html[data-theme=dark] #lens.is-dragging{box-shadow:0 13px 32px rgba(0,0,0,.38),inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1.5px 0 rgba(255,255,255,.16)}
+@media(prefers-reduced-transparency:reduce){
+ #lens{background:var(--pill);border-color:var(--line);box-shadow:0 3px 12px rgba(0,0,0,.12);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:reduce){#lens{transition:none!important}}
 </style>
 </head>
 <body>
@@ -750,7 +801,7 @@ const store=(()=>{let ok=true;try{localStorage.setItem('kg1.t','1');localStorage
 })();
 const defSettings={theme:'auto',haptic:true,type:'w',levels:[1,2,3],mode:'quiz',source:'all',recMode:'quiz',reminders:[],autoSync:true};
 const defStats=()=>({words:{},daily:{},tot:{a:0,c:0},hist:[]});
-const APP_RELEASE='2026.12.03.1';
+const APP_RELEASE='2026.12.03.2';
 const hadExistingInstall=!!(store.get('kg1.profile',null)||store.get('kg1.stats',null)||store.get('em3.profile',null));
 const ST={
   settings:Object.assign({},defSettings,store.get('kg1.settings',{})),
@@ -894,6 +945,69 @@ function nav(name){
   if(name==='rank'&&CLOUD.peers.length&&ST.settings.autoSync!==false)syncAll(false);
   vib(8);}
 tabs.forEach(t=>t.addEventListener('click',()=>nav(t.dataset.nav||'settings')));
+
+/* Direct pointer control: the glass lens follows the finger, then settles with spring physics. */
+(function installLiquidLensDrag(){
+  const bar=$('tabbar'),glass=$('lens');
+  if(!bar||!glass)return;
+  let active=null,lastX=0,lastTime=0,dragged=false,suppressClick=false;
+  const clampX=x=>clamp(x,5,Math.max(5,bar.clientWidth-lens.tw+5));
+  function onDown(e){
+    if(e.button!==undefined&&e.button!==0)return;
+    if(e.target!==glass&&!glass.contains(e.target))return;
+    if(reducedMotion)return;
+    const rect=bar.getBoundingClientRect();
+    active={id:e.pointerId,startX:e.clientX,origin:lens.x,rect};
+    lastX=e.clientX;lastTime=performance.now();dragged=false;
+    glass.classList.add('is-dragging');
+    try{glass.setPointerCapture(e.pointerId);}catch(_){}
+    e.preventDefault();
+  }
+  function onMove(e){
+    if(!active||e.pointerId!==active.id)return;
+    const dx=e.clientX-active.startX;
+    if(Math.abs(dx)>2)dragged=true;
+    lens.x=clampX(active.origin+dx);
+    const now=performance.now(),dt=Math.max(.001,(now-lastTime)/1000);
+    lens.v=(e.clientX-lastX)/dt;
+    lastX=e.clientX;lastTime=now;
+    const localY=clamp(e.clientY-active.rect.top,0,active.rect.height);
+    glass.style.setProperty('--lens-light-x',((e.clientX-active.rect.left-lens.x+5)/Math.max(1,lens.tw-10)*100)+'%');
+    glass.style.setProperty('--lens-light-y',(localY/Math.max(1,active.rect.height)*100)+'%');
+    drawLens();e.preventDefault();
+  }
+  function onUp(e){
+    if(!active||e.pointerId!==active.id)return;
+    const wasDragged=dragged;
+    active=null;glass.classList.remove('is-dragging');
+    if(wasDragged){
+      suppressClick=true;
+      const index=clamp(Math.round((lens.x-5)/Math.max(1,lens.tw)),0,SCREENS.length-1);
+      lensGo(index);
+      const target=SCREENS[index];
+      if(target!==SCR)nav(target);
+      else drawLens();
+    }else{
+      lensGo(tabs.findIndex(t=>t.dataset.nav===SCR));
+    }
+    try{glass.releasePointerCapture(e.pointerId);}catch(_){}
+  }
+  function onCancel(e){
+    if(!active||e.pointerId!==active.id)return;
+    active=null;glass.classList.remove('is-dragging');
+    lensGo(tabs.findIndex(t=>t.dataset.nav===SCR));
+  }
+  glass.addEventListener('pointerdown',onDown,{passive:false});
+  glass.addEventListener('pointermove',onMove,{passive:false});
+  glass.addEventListener('pointerup',onUp);
+  glass.addEventListener('pointercancel',onCancel);
+  glass.addEventListener('lostpointercapture',onCancel);
+  bar.addEventListener('click',e=>{
+    if(!suppressClick)return;
+    suppressClick=false;e.preventDefault();e.stopImmediatePropagation();
+  },true);
+})();
+
 
 /* ================= 学習統計 ================= */
 function wordRec(it){const k=keyOf(it);return ST.stats.words[k]||(ST.stats.words[k]={s:0,c:0,w:0,f:0,last:0});}
@@ -1976,8 +2090,8 @@ function showReleaseNotes(){
        <p class="sub small" style="margin-top:5px">設定済みのリマインダーを一覧から1件ずつ削除できます。iPhoneではホーム画面に追加したアプリから通知を許可してください。</p>
      </div>
      <div class="card" style="padding:14px;margin-bottom:10px">
-       <b>💧 Liquid Glassの動きを改善</b>
-       <p class="sub small" style="margin-top:5px">タブ切り替え時のガラスインジケーターに、速度に応じた伸縮と滑らかなスプリングを追加しました。</p>
+       <b>💧 指に追従するLiquid Glass</b>
+       <p class="sub small" style="margin-top:5px">下部のガラス部分を直接つかんで左右に動かせます。指の移動に追従し、離すと最寄りのタブへ滑らかに吸着します。</p>
      </div>
      <div class="card" style="padding:14px;margin-bottom:10px">
        <b>🗑️ リマインダーを一括削除</b>
